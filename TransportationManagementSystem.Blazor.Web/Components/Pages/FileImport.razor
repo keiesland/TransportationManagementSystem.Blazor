@@ -1,0 +1,149 @@
+﻿@page "/FileImport"
+@rendermode InteractiveServer
+@inject IImportService ImportService
+@inject IAggregationService AggregationService
+@inject IValidationService ValidationService
+@inject ISummaryService SummaryService
+@inject IExportService ExportService
+@inject IJSRuntime JS
+@using TransportationManagementSystem.Blazor.Core.DTOs
+@using TransportationManagementSystem.Blazor.Core.Interfaces
+@using TransportationManagementSystem.Blazor.Core.Models
+@using TransportationManagementSystem.Blazor.Core.Utilities
+
+<div class="col-6">
+    <h1>Import File</h1>
+    <div class="form-group d-flex align-items-center gap-3">
+        <InputFile class="form-control" style="display:inline-block; width:auto;" OnChange="HandleFileSelected"></InputFile>
+        <button class="btn btn-primary btn-sm" @onclick="ImportFile">Upload</button>
+        <button class="btn btn-secondary btn-sm" @onclick="ClearResults">Clear</button>
+    </div>
+    <br />
+    <label>@_labelText</label>
+
+    @if (_driverDays is not null)
+    {
+        <hr />
+        <h4>Aggregation Results</h4>
+        <p>@_driverDays.Count driver-day groups found from @_rowCount rows.</p>
+
+        <h4>Validation Results</h4>
+        @if (_validationResult.IsValid)
+        {
+            <p class="text-success-emphasis">No validation errors — data is clean.</p>
+
+            <h4>Summary Results</h4>
+            <button class="btn btn-primary btn-sm" @onclick="ExportFile">Export to Excel</button>
+            <br /><br />
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>Date</th>
+                        <th>Week</th>
+                        <th>Start</th>
+                        <th>Breaks</th>
+                        <th>End</th>
+                        <th>Paid Time</th>
+                        <th>Weekly Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in _summaryResult.Summaries)
+                    {
+                        <tr>
+                            <td>@s.Driver</td>
+                            <td>@s.RideDate.ToShortDateString()</td>
+                            <td>@s.WeekNumber</td>
+                            <td>@TimeFormatHelper.FormatTimeSpan(s.Start)</td>
+                            <td>
+                                @foreach (var b in s.Breaks)
+                                {
+                                    <div>@TimeFormatHelper.FormatTimeSpan(b.Out) - @TimeFormatHelper.FormatTimeSpan(b.In)</div>
+                                }
+                            </td>
+                            <td>@TimeFormatHelper.FormatTimeSpan(s.End)</td>
+                            <td>@TimeFormatHelper.FormatTimeSpan(s.PaidTime)</td>
+                            <td>@TimeFormatHelper.FormatTimeSpan(s.WeeklyTime)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-danger">@_validationResult.Errors.Count error(s) found:</p>
+            <ul>
+                @foreach (var error in _validationResult.Errors)
+                {
+                    <li>@error.Driver - @error.TripDate.ToShortDateString(): @error.Message</li>
+                }
+            </ul>
+        }
+    }
+</div>
+
+@code {
+    private IBrowserFile _file;
+    private string _labelText = string.Empty;
+    private int _rowCount;
+    private List<DriverDay> _driverDays;
+    private ValidationResult _validationResult;
+    private SummaryResult _summaryResult;
+
+    private void HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        _file = e.File;
+    }
+
+    private async Task ImportFile()
+    {
+        ClearResults();
+
+        if (_file is null)
+        {
+            _labelText = "Please select a file to upload.";
+            return;
+        }
+
+        try
+        {
+            using var stream = _file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+            var rows = await ImportService.ImportAsync(stream, _file.Name);
+            _rowCount = rows.Count;
+
+            _driverDays = AggregationService.Aggregate(rows);
+            _validationResult = ValidationService.Validate(_driverDays);
+
+            if (_validationResult.IsValid)
+            {
+                _summaryResult = SummaryService.Summarize(_driverDays);
+            }
+
+            _labelText = $"{_file.Name} was successfully uploaded.";
+        }
+        catch (Exception ex)
+        {
+            _labelText = $"Upload failed due to {ex.Message}";
+        }
+    }
+
+    private void ClearResults()
+    {
+        _driverDays = null;
+        _validationResult = null;
+        _summaryResult = null;
+        _labelText = string.Empty;
+        _rowCount = 0;
+    }
+
+    private async Task ExportFile()
+    {
+        if (_summaryResult is null) return;
+
+        var fileBytes = ExportService.ExportToExcel(_summaryResult);
+        var base64 = Convert.ToBase64String(fileBytes);
+        var exportFileName = $"PayrollExport_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+        await JS.InvokeVoidAsync("downloadFileFromBase64", exportFileName, base64);
+    }
+}

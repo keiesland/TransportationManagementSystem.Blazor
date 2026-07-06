@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Driver Day Stops Diagram for Testing.txt" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="TransportationManagementSystem.Blazor.Core/TransportationManagementSystem.Blazor.Core.csproj" />
+  <Project Path="TransportationManagementSystem.Blazor.Infrastructure/TransportationManagementSystem.Blazor.Infrastructure.csproj" />
+  <Project Path="TransportationManagementSystem.Blazor.Tests/TransportationManagementSystem.Blazor.Tests.csproj" />
+  <Project Path="TransportationManagementSystem.Blazor.Web/TransportationManagementSystem.Blazor.Web.csproj" Id="f87e48e8-1d24-4250-ab08-4c252d83ae2e" />
+</Solution>

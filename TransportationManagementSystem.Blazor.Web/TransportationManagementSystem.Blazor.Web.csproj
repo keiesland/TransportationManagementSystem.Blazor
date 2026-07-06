@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TransportationManagementSystem.Blazor.Core\TransportationManagementSystem.Blazor.Core.csproj" />
+    <ProjectReference Include="..\TransportationManagementSystem.Blazor.Infrastructure\TransportationManagementSystem.Blazor.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
