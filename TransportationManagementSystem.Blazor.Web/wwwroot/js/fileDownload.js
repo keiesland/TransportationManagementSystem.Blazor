@@ -6,3 +6,9 @@ window.downloadFileFromBase64 = (fileName, base64Data) => {
     link.click();
     document.body.removeChild(link);
 };
+
+window.resetFileInput = (element) => {
+    if (element) {
+        element.value = '';
+    }
+};

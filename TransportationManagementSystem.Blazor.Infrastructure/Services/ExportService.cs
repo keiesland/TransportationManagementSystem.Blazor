@@ -16,9 +16,9 @@ namespace TransportationManagementSystem.Blazor.Infrastructure.Services
             // Header row - fixed format matching the original system
             var headers = new[]
             {
-                "Driver", "Date", "Week", "Start",
+                "Driver", "Date", /*"Week", */"Start",
                 "Out1", "In1", "Out2", "In2", "Out3", "In3", "Out4", "In4",
-                "End", "Paid Time", "Weekly Time"
+                "End", "ActualTime", "Weekly Time"
             };
 
             for (int i = 0; i < headers.Length; i++)
@@ -38,7 +38,7 @@ namespace TransportationManagementSystem.Blazor.Infrastructure.Services
                 worksheet.Cell(row, col++).Value = s.Driver;
                 worksheet.Cell(row, col).Value = s.RideDate;
                 worksheet.Cell(row, col++).Style.DateFormat.Format = "M/d/yyyy";
-                worksheet.Cell(row, col++).Value = s.WeekNumber;
+                //worksheet.Cell(row, col++).Value = s.WeekNumber;
                 worksheet.Cell(row, col++).Value = TimeFormatHelper.FormatTimeSpan(s.Start);
 
                 // Fixed 4 break pairs — extra breaks beyond 4 are silently dropped,

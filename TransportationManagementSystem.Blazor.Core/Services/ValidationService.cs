@@ -9,10 +9,10 @@ public class ValidationService : IValidationService
     public ValidationResult Validate(List<DriverDay> driverDays)
     {
         var errors = new List<ValidationError>();
-
+        
         foreach (var day in driverDays)
         {
-            var workingTrips = day.Trips.Where(t => !t.IsNoShow).ToList();
+            var workingTrips = day.WorkingTrips;
 
             if (workingTrips.Count == 0)
             {

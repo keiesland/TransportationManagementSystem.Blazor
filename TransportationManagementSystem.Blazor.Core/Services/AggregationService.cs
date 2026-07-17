@@ -20,13 +20,15 @@ public class AggregationService : IAggregationService
 
     private static DriverDay BuildDriverDay(string driver, DateTime rideDate, List<TripImportRow> rows)
     {
+        var first = rows[0];
+
         var day = new DriverDay
         {
             Driver = driver,
             TripDate = rideDate,
-            TripActualStart = rows.First().TripActualStartTime,   // identical across all rows for this group
-            TripActualEnd = rows.First().TripActualEndTime,
-            WeekNumber = rows.First().WeekNumber
+            TripActualStart = first.TripActualStartTime,   // identical across all rows for this group
+            TripActualEnd = first.TripActualEndTime,
+            WeekNumber = first.WeekNumber
         };
 
         foreach (var row in rows)

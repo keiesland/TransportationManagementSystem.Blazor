@@ -1,5 +1,5 @@
 ﻿@page "/FileImport"
-@rendermode InteractiveServer
+@* @rendermode InteractiveServer *@
 @inject IImportService ImportService
 @inject IAggregationService AggregationService
 @inject IValidationService ValidationService
@@ -14,14 +14,14 @@
 <div class="col-6">
     <h1>Import File</h1>
     <div class="form-group d-flex align-items-center gap-3">
-        <InputFile class="form-control" style="display:inline-block; width:auto;" OnChange="HandleFileSelected"></InputFile>
+        <InputFile @ref="_inputFileRef" class="form-control" style="display:inline-block; width:auto;" OnChange="HandleFileSelected"></InputFile>
         <button class="btn btn-primary btn-sm" @onclick="ImportFile">Upload</button>
-        <button class="btn btn-secondary btn-sm" @onclick="ClearResults">Clear</button>
+        <button class="btn btn-secondary btn-sm" @onclick="ClearAll">Clear</button>
     </div>
     <br />
     <label>@_labelText</label>
 
-    @if (_driverDays is not null)
+    @if (_driverDays is not null && _validationResult is not null)
     {
         <hr />
         <h4>Aggregation Results</h4>
@@ -32,43 +32,49 @@
         {
             <p class="text-success-emphasis">No validation errors — data is clean.</p>
 
-            <h4>Summary Results</h4>
-            <button class="btn btn-primary btn-sm" @onclick="ExportFile">Export to Excel</button>
-            <br /><br />
-            <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th>Driver</th>
-                        <th>Date</th>
-                        <th>Week</th>
-                        <th>Start</th>
-                        <th>Breaks</th>
-                        <th>End</th>
-                        <th>Paid Time</th>
-                        <th>Weekly Time</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var s in _summaryResult.Summaries)
-                    {
+            @if (_summaryResult is not null)
+            {
+                <h4>Summary Results</h4>
+                <button class="btn btn-primary btn-sm" @onclick="ExportFile">Export to Excel</button>
+                <br/>
+                <br/>
+                <div style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-sm">
+                        <thead style="position: sticky; top: 0; background-color: white; z-index: 1;">
                         <tr>
-                            <td>@s.Driver</td>
-                            <td>@s.RideDate.ToShortDateString()</td>
-                            <td>@s.WeekNumber</td>
-                            <td>@TimeFormatHelper.FormatTimeSpan(s.Start)</td>
-                            <td>
-                                @foreach (var b in s.Breaks)
-                                {
-                                    <div>@TimeFormatHelper.FormatTimeSpan(b.Out) - @TimeFormatHelper.FormatTimeSpan(b.In)</div>
-                                }
-                            </td>
-                            <td>@TimeFormatHelper.FormatTimeSpan(s.End)</td>
-                            <td>@TimeFormatHelper.FormatTimeSpan(s.PaidTime)</td>
-                            <td>@TimeFormatHelper.FormatTimeSpan(s.WeeklyTime)</td>
+                            <th>Driver</th>
+                            <th>Date</th>
+                            <th>Week</th>
+                            <th>Start</th>
+                            <th>Breaks</th>
+                            <th>End</th>
+                            <th>Paid Time</th>
+                            <th>Weekly Time</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                        </thead>
+                        <tbody>
+                        @foreach (var s in _summaryResult.Summaries)
+                        {
+                            <tr>
+                                <td>@s.Driver</td>
+                                <td>@s.RideDate.ToShortDateString()</td>
+                                <td>@s.WeekNumber</td>
+                                <td>@TimeFormatHelper.FormatTimeSpan(s.Start)</td>
+                                <td>
+                                    @foreach (var b in s.Breaks)
+                                    {
+                                        <div>@TimeFormatHelper.FormatTimeSpan(b.Out) - @TimeFormatHelper.FormatTimeSpan(b.In)</div>
+                                    }
+                                </td>
+                                <td>@TimeFormatHelper.FormatTimeSpan(s.End)</td>
+                                <td>@TimeFormatHelper.FormatTimeSpan(s.PaidTime)</td>
+                                <td>@TimeFormatHelper.FormatTimeSpan(s.WeeklyTime)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
         }
         else
         {
@@ -84,12 +90,13 @@
 </div>
 
 @code {
-    private IBrowserFile _file;
+    private InputFile? _inputFileRef;
+    private IBrowserFile? _file;
     private string _labelText = string.Empty;
     private int _rowCount;
-    private List<DriverDay> _driverDays;
-    private ValidationResult _validationResult;
-    private SummaryResult _summaryResult;
+    private List<DriverDay>? _driverDays;
+    private ValidationResult? _validationResult;
+    private SummaryResult? _summaryResult;
 
     private void HandleFileSelected(InputFileChangeEventArgs e)
     {
@@ -98,7 +105,7 @@
 
     private async Task ImportFile()
     {
-        ClearResults();
+        ClearPreviousResults(); // only wipes old results, leaves _file alone
 
         if (_file is null)
         {
@@ -128,13 +135,24 @@
         }
     }
 
-    private void ClearResults()
+    private void ClearPreviousResults()
     {
         _driverDays = null;
         _validationResult = null;
         _summaryResult = null;
         _labelText = string.Empty;
         _rowCount = 0;
+    }
+
+    private async Task ClearAll()
+    {
+        ClearPreviousResults();
+        _file = null;
+
+        if (_inputFileRef is not null)
+        {
+            await JS.InvokeVoidAsync("resetFileInput", _inputFileRef.Element);
+        }
     }
 
     private async Task ExportFile()

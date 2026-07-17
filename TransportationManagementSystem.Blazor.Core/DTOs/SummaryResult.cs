@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using TransportationManagementSystem.Blazor.Core.Models;
+﻿using TransportationManagementSystem.Blazor.Core.Models;
 
 namespace TransportationManagementSystem.Blazor.Core.DTOs
 {

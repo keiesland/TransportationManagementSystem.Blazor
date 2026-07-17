@@ -19,7 +19,13 @@ namespace TransportationManagementSystem.Blazor.Core.Services
             {
                 using var workbook = new XLWorkbook(memoryStream);
                 var worksheet = workbook.Worksheet(1);
-                var dataRows = worksheet.RangeUsed().RowsUsed().Skip(1); // Skip header row)
+                var usedRange = worksheet.RangeUsed();
+                if (usedRange is null)
+                {
+                    throw new InvalidOperationException($"The uploaded file '{fileName}' appears to have no data in the first worksheet.");
+                }
+
+                var dataRows = usedRange.RowsUsed().Skip(1);
 
                 foreach (var row in dataRows)
                 {

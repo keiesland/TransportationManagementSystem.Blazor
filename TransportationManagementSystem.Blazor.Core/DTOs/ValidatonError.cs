@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace TransportationManagementSystem.Blazor.Core.DTOs
+﻿namespace TransportationManagementSystem.Blazor.Core.DTOs
 {
     public class ValidationError
     {

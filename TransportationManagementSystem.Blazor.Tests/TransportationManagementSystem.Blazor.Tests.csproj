@@ -26,7 +26,6 @@
   <ItemGroup>
     <ProjectReference Include="..\TransportationManagementSystem.Blazor.Core\TransportationManagementSystem.Blazor.Core.csproj" />
     <ProjectReference Include="..\TransportationManagementSystem.Blazor.Infrastructure\TransportationManagementSystem.Blazor.Infrastructure.csproj" />
-    <ProjectReference Include="..\TransportationManagementSystem.Blazor\TransportationManagementSystem.Blazor.Web.csproj" />
   </ItemGroup>
 
 </Project>

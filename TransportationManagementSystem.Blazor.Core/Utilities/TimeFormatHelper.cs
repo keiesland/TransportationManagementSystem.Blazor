@@ -16,5 +16,12 @@ namespace TransportationManagementSystem.Blazor.Core.Utilities
             var totalHours = (int)value.TotalHours;
             return $"{totalHours:00}:{value.Minutes:00}:{value.Seconds:00}";
         }
+
+        /// <summary>
+        /// Nullable overload -- returns an empty string when there's no value
+        /// (e.g. WeeklyTime on days that aren't the last day of the week).
+        /// </summary>
+        public static string FormatTimeSpan(TimeSpan? value) =>
+            value.HasValue ? FormatTimeSpan(value.Value) : string.Empty;
     }
 }
