@@ -1,3 +1,24 @@
+# Transportation Management System — Blazor Payroll Processor
+
+A Blazor Server rebuild of a legacy ASP.NET MVC payroll processing application, built for a real paratransit/mobility transport client. Takes a raw driver trip-log Excel export, validates it, calculates payable time per driver per day, and produces a payroll-ready Excel export — with no database layer.
+
+## Why this exists
+
+The original MVC application persisted trip data to SQL Server purely as an intermediate step in a process that is, in practice, used as a one-shot pipeline: upload a file, get back a summarized export. This rebuild eliminates that database dependency entirely, replacing it with an in-memory processing pipeline, while also correcting several accuracy issues discovered in the legacy system's payroll calculations (see **Notable Findings** below).
+
+## Architecture
+
+The solution follows a clean architecture / dependency-inversion structure:
+
+```
+TransportationManagementSystem.Blazor.Core           → interfaces, domain models, DTOs, pure business logic (no external dependencies)
+TransportationManagementSystem.Blazor.Infrastructure  → ClosedXML-based Excel import/export implementations
+TransportationManagementSystem.Blazor.Web             → Blazor Server UI, dependency injection wiring
+TransportationManagementSystem.Blazor.Tests           → xUnit test project
+```
+
+## Project Structure
+```text
 Upload Spreadsheet
         │
         ▼
@@ -26,24 +47,6 @@ Export Excel
         │
         ▼
 Download File
-
-# Transportation Management System — Blazor Payroll Processor
-
-A Blazor Server rebuild of a legacy ASP.NET MVC payroll processing application, built for a real paratransit/mobility transport client. Takes a raw driver trip-log Excel export, validates it, calculates payable time per driver per day, and produces a payroll-ready Excel export — with no database layer.
-
-## Why this exists
-
-The original MVC application persisted trip data to SQL Server purely as an intermediate step in a process that is, in practice, used as a one-shot pipeline: upload a file, get back a summarized export. This rebuild eliminates that database dependency entirely, replacing it with an in-memory processing pipeline, while also correcting several accuracy issues discovered in the legacy system's payroll calculations (see **Notable Findings** below).
-
-## Architecture
-
-The solution follows a clean architecture / dependency-inversion structure:
-
-```
-TransportationManagementSystem.Blazor.Core           → interfaces, domain models, DTOs, pure business logic (no external dependencies)
-TransportationManagementSystem.Blazor.Infrastructure  → ClosedXML-based Excel import/export implementations
-TransportationManagementSystem.Blazor.Web             → Blazor Server UI, dependency injection wiring
-TransportationManagementSystem.Blazor.Tests           → xUnit test project
 ```
 
 **Dependency direction:** `.Web` and `.Infrastructure` both depend on `.Core`. `.Core` depends on nothing — it contains only plain C# (`TimeSpan`, LINQ, collections), which keeps the business logic fully unit-testable without any framework or file-format dependencies.
