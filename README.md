@@ -1,4 +1,3 @@
-```text
 Upload Spreadsheet
         │
         ▼
@@ -27,7 +26,6 @@ Export Excel
         │
         ▼
 Download File
-```
 
 # Transportation Management System — Blazor Payroll Processor
 
