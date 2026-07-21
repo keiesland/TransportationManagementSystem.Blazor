@@ -1,3 +1,4 @@
+```text 
 Upload Spreadsheet
         │
         ▼
@@ -26,7 +27,7 @@ Export Excel
         │
         ▼
 Download File
-
+```
 # Transportation Management System — Blazor Payroll Processor
 
 A Blazor Server rebuild of a legacy ASP.NET MVC payroll processing application, built for a real paratransit/mobility transport client. Takes a raw driver trip-log Excel export, validates it, calculates payable time per driver per day, and produces a payroll-ready Excel export — with no database layer.
