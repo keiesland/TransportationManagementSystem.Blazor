@@ -1,9 +1,10 @@
-﻿using TransportationManagementSystem.Blazor.Core.Models;
+﻿using System.Net.WebSockets;
+using TransportationManagementSystem.Blazor.Core.Models;
 using TransportationManagementSystem.Blazor.Core.Services;
 
 namespace TransportationManagementSystem.Tests
 {
-    public class UnitTest1
+    public class ValidationServiceTests
     {
         [Fact]
         public void Validate_FlagsClockOutBeforeFirstPickup()
@@ -21,8 +22,9 @@ namespace TransportationManagementSystem.Tests
                 }
             };
 
+            var driverDayList = new List<DriverDay> { driverDay };
             var service = new ValidationService();
-            var result = service.Validate(new List<DriverDay> { driverDay });
+            var result = service.Validate(driverDayList);
 
             Assert.False(result.IsValid);
             Assert.Contains(result.Errors, e => e.Message.Contains("clock out"));
