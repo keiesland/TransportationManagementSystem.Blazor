@@ -49,13 +49,13 @@ public class ValidationService : IValidationService
 
             foreach (var trip in workingTrips)
             {
-                if (trip.ActualDropoffTime <= trip.ActualPickupTime)
+                if (trip.ActualDropoffTime < trip.ActualPickupTime)
                 {
                     errors.Add(new ValidationError
                     {
                         Driver = day.Driver,
                         TripDate = day.TripDate,
-                        Message = $"Dropoff ({trip.ActualDropoffTime}) is before or equal to pickup ({trip.ActualPickupTime})."
+                        Message = $"DropOff ({trip.ActualDropoffTime}) is prior to pickup ({trip.ActualPickupTime})."
                     });
                 }
             }

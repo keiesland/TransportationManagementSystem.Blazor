@@ -161,7 +161,7 @@
 
         var fileBytes = ExportService.ExportToExcel(_summaryResult);
         var base64 = Convert.ToBase64String(fileBytes);
-        var exportFileName = $"PayrollExport_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+        var exportFileName = $"Blazor_PayrollExport_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
         await JS.InvokeVoidAsync("downloadFileFromBase64", exportFileName, base64);
     }
 }
